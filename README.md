@@ -7,6 +7,7 @@ Aplikasi manajemen dealership & workshop otomotif: **Laravel 13** + microservice
 
 | Dokumen | Isi |
 |---|---|
+| [`docs/MANUAL_BOOK.md`](docs/MANUAL_BOOK.md) | Manual pengguna: tiap menu dan kolom isian per role |
 | [`docs/README.md`](docs/README.md) | Cara menjalankan (Laravel, scheduler, queue, AI service, test, akun demo) |
 | [`docs/ROLES_MODUL_FITUR.md`](docs/ROLES_MODUL_FITUR.md) | Role, hak akses, modul, alur bisnis, aturan omzet |
 | [`docs/AUDrive_Context.md`](docs/AUDrive_Context.md) | Konteks project, arsitektur, AI Scan |

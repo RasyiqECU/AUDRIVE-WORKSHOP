@@ -4,7 +4,7 @@ Aplikasi manajemen dealership & workshop otomotif berbasis **Laravel 13**, denga
 diagnostik suara mesin sebagai microservice Python/FastAPI di `ai-service/`
 (backend model: ONNX, transfer learning YAMNet). Root aplikasi = root repository.
 
-Dokumen lain: [`ROLES_MODUL_FITUR.md`](ROLES_MODUL_FITUR.md),
+Dokumen lain: [`MANUAL_BOOK.md`](MANUAL_BOOK.md), [`ROLES_MODUL_FITUR.md`](ROLES_MODUL_FITUR.md),
 [`AUDrive_Context.md`](AUDrive_Context.md), [`STRUCTURE.md`](STRUCTURE.md),
 [`QA_CHECKLIST.md`](QA_CHECKLIST.md).
 
