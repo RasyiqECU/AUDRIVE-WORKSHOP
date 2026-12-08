@@ -126,7 +126,7 @@
                                 @endif
                             </td>
                             <td class="p-3 font-mono text-[11px]">
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $msg->phone) }}" target="_blank" class="text-emerald-400 hover:underline block flex items-center gap-1">
+                                <a href="https://wa.me/{{ \App\Support\Contact::internationalPhone($msg->phone) }}" target="_blank" class="text-emerald-400 hover:underline block flex items-center gap-1">
                                     <span>💬</span> {{ $msg->phone }}
                                 </a>
                                 <span class="text-silver-dim text-[10px] block mt-0.5">{{ $msg->email }}</span>

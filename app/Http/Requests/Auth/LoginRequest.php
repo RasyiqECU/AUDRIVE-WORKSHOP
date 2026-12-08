@@ -1,11 +1,8 @@
 <?php
 
-
 declare(strict_types=1);
 
-
 namespace App\Http\Requests\Auth;
-
 
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,14 +11,12 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-
 class LoginRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
-
 
     public function rules(): array
     {
@@ -31,48 +26,39 @@ class LoginRequest extends FormRequest
         ];
     }
 
-
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-
-        if (!Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::attempt($this->only('email', 'password'))) {
             RateLimiter::hit($this->throttleKey());
-
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
 
-
         // Check if user is active
         $user = Auth::user();
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             Auth::logout();
             throw ValidationException::withMessages([
                 'email' => 'Akun Anda telah dinonaktifkan. Silakan hubungi administrator.',
             ]);
         }
 
-
         RateLimiter::clear($this->throttleKey());
     }
 
-
     public function ensureIsNotRateLimited(): void
     {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
-
         event(new Lockout($this));
 
-
         $seconds = RateLimiter::availableIn($this->throttleKey());
-
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -82,12 +68,8 @@ class LoginRequest extends FormRequest
         ]);
     }
 
-
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
     }
 }
-
-
-

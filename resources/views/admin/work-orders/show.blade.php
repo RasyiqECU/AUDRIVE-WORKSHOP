@@ -25,6 +25,10 @@
             <h1 class="font-display text-2xl md:text-3xl font-bold text-silver-bright tracking-wide">
                 WORK ORDER: {{ $workOrder->code }}
             </h1>
+            <p class="mt-1 flex flex-wrap gap-x-4 font-mono text-[11px] text-silver-dim">
+                <span>Mulai: {{ $workOrder->started_at?->format('d M Y H:i') ?? '-' }}</span>
+                <span>Selesai: {{ $workOrder->completed_at?->format('d M Y H:i') ?? '-' }}</span>
+            </p>
             @if($workOrder->is_warranty)
                 <span class="text-xs text-verde font-heading uppercase">Klaim Garansi (Rp 0)</span>
             @endif
@@ -91,7 +95,7 @@
     </div>
 
     {{-- Info Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="panel border border-gunmetal bg-carbon p-5 space-y-2 text-xs">
             <h3 class="font-heading text-[11px] uppercase tracking-wider text-silver-dim">Customer & Kendaraan</h3>
             <p class="font-bold text-silver-bright text-sm">{{ $workOrder->vehicle?->customer?->user?->name ?? 'Customer' }}</p>
@@ -99,46 +103,6 @@
             <div class="pt-2 border-t border-gunmetal/40">
                 <p class="font-bold text-giallo">{{ $workOrder->vehicle ? "{$workOrder->vehicle->brand} {$workOrder->vehicle->model} ({$workOrder->vehicle->year})" : '-' }}</p>
                 <p class="font-mono text-silver-dim">{{ $workOrder->vehicle?->plate_number ?: 'Tanpa Plat' }}</p>
-            </div>
-        </div>
-
-        <div class="panel border border-gunmetal bg-carbon p-5 space-y-2 text-xs">
-            <h3 class="font-heading text-[11px] uppercase tracking-wider text-silver-dim">Kepala Mekanik yang Bertugas</h3>
-            @if($workOrder->estimated_completion_at)
-                <p class="text-silver-dim">Estimasi selesai: {{ $workOrder->estimated_completion_at->format('d M Y H:i') }}</p>
-            @endif
-            @if($workOrder->mechanic)
-                <p class="font-bold text-silver-bright text-sm">👨‍🔧 {{ $workOrder->mechanic->name }}</p>
-                <p class="font-mono text-silver-dim">{{ $workOrder->mechanic->phone ?? '-' }}</p>
-            @else
-                <p class="text-silver-dim italic">Belum ditugaskan ke kepala mekanik.</p>
-            @endif
-
-            @can('assignMechanic', $workOrder)
-                @if(isset($mechanics) && $mechanics->isNotEmpty())
-                    <form action="{{ route('admin.work-orders.assign', $workOrder) }}" method="POST" class="pt-2 border-t border-gunmetal/40 space-y-2">
-                        @csrf
-                        @method('PATCH')
-                        <div class="flex items-center gap-2">
-                            <select name="mechanic_id" required class="flex-1 bg-nero border border-gunmetal px-2 py-1 text-xs text-silver-bright focus:border-giallo focus:outline-none">
-                                <option value="">-- Pilih Kepala Mekanik --</option>
-                                @foreach($mechanics as $m)
-                                    <option value="{{ $m->id }}" {{ $workOrder->assigned_mechanic_id === $m->id ? 'selected' : '' }}>
-                                        {{ $m->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="px-3 py-1 bg-giallo text-nero font-heading text-[10px] uppercase font-bold hover:bg-arancio transition rounded">
-                                {{ $workOrder->mechanic ? 'Tugaskan Ulang' : 'Tugaskan' }}
-                            </button>
-                        </div>
-                    </form>
-                @endif
-            @endcan
-
-            <div class="pt-2 border-t border-gunmetal/40 font-mono text-[10px] text-silver-dim">
-                <p>Mulai: {{ $workOrder->started_at ? $workOrder->started_at->format('d M Y H:i') : '-' }}</p>
-                <p>Selesai: {{ $workOrder->completed_at ? $workOrder->completed_at->format('d M Y H:i') : '-' }}</p>
             </div>
         </div>
 

@@ -69,17 +69,8 @@
         </div>
 
 
-        {{-- Remember Me & Forgot Password --}}
-        <div class="flex items-center justify-between">
-            <label for="remember_me" class="inline-flex items-center">
-                <input
-                    id="remember_me"
-                    type="checkbox"
-                    name="remember"
-                    class="rounded border-gunmetal bg-nero text-giallo focus:ring-giallo focus:ring-offset-0"
-                />
-                <span class="ms-2 text-xs text-silver-dim font-heading uppercase tracking-wider">Ingat Saya</span>
-            </label>
+        {{-- Forgot Password --}}
+        <div class="flex items-center justify-end">
 
 
             @if (Route::has('password.request'))

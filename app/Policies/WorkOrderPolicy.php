@@ -77,12 +77,6 @@ class WorkOrderPolicy
         return $user->role === 'super-admin';
     }
 
-    public function assignMechanic(User $user, WorkOrder $workOrder): bool
-    {
-        return $user->role === 'super-admin'
-            || ($user->role === 'mechanic' && $this->handledBy($user, $workOrder));
-    }
-
     public function updateStatus(User $user, WorkOrder $workOrder): bool
     {
         if ($user->role === 'super-admin') {

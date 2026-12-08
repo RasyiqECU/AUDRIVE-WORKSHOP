@@ -6,8 +6,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\PhoneNumber;
 use App\Services\AuditService;
 use App\Services\RoleAccessMatrixService;
+use App\Support\Contact;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -75,10 +77,14 @@ class UserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => Contact::normalizePhone((string) $request->input('phone'))]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'max:20', new PhoneNumber],
             'password' => 'required|string|min:8|confirmed',
             'role' => ['required', Rule::in(['customer', 'mechanic', 'sales', 'cashier', 'inventory', 'manager', 'owner', 'super-admin'])],
             'is_active' => 'boolean',
@@ -126,10 +132,14 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => Contact::normalizePhone((string) $request->input('phone'))]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'max:20', new PhoneNumber],
             'password' => 'nullable|string|min:8|confirmed',
             'role' => ['required', Rule::in(['customer', 'mechanic', 'sales', 'cashier', 'inventory', 'manager', 'owner', 'super-admin'])],
             'is_active' => 'boolean',

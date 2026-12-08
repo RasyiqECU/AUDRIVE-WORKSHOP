@@ -54,7 +54,7 @@ Delapan role, disimpan di kolom `users.role`. Tidak ada tabel role.
 | Serah terima mobil | | | ✔ | | | |
 | Booking servis | | | ✔ walk-in, check-in, status | ✔ status | | ✔ buat WO |
 | Work order: lihat | | | 👁 | 👁 | | 👁 miliknya & belum ditugaskan |
-| Work order: kerjakan, QC, tugaskan | | | | | | ✔ |
+| Work order: kerjakan, QC | | | | | | ✔ |
 | Work order: serahkan kendaraan | | | ✔ | ✔ | | |
 | Konfirmasi part ke customer | | | ✔ | | | |
 | Cek usulan part | | | | | ✔ | |

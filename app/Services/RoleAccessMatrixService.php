@@ -120,7 +120,7 @@ class RoleAccessMatrixService
                     'icon' => '🔧',
                     'route_hint' => 'admin.work-orders.*',
                     'access_level' => 'Full Control',
-                    'description' => 'Assign teknisi, tambah item jasa/part, ubah status pengerjaan, selesaikan, serahkan unit, dan hapus WO.',
+                    'description' => 'Tambah item jasa/part, ubah status pengerjaan, selesaikan, serahkan unit, dan hapus WO.',
                 ],
                 [
                     'name' => 'AI Sound Scan (Workshop & Servis)',
@@ -551,7 +551,7 @@ class RoleAccessMatrixService
                 'Dilarang melakukan void/refund secara mandiri tanpa Approval Manager',
                 'Dilarang memberi diskon tanpa persetujuan Manager',
                 'Dilarang membuat WO, mengubah status pengerjaan, menambah item jasa & part, dan melakukan QC',
-                'Dilarang menugaskan teknisi (assign mechanic) ke Work Order (kewenangan Kepala Mekanik)',
+                'Dilarang memilih mekanik untuk Work Order (dilakukan Kepala Mekanik saat membuat Work Order)',
                 'Dilarang mengakses modul showroom penjualan mobil (unit, pesanan, test drive, voucher) maupun AI Sound Scan',
                 'Dilarang mengakses gudang: katalog spare part, stok, dan Purchase Order',
                 'Dilarang menghapus data transaksi, work order, atau invoice dari sistem',
@@ -680,7 +680,7 @@ class RoleAccessMatrixService
                     'icon' => '🔧',
                     'route_hint' => 'admin.work-orders.index|show|status|service-items|part-items',
                     'access_level' => 'Eksekusi Work Order Miliknya',
-                    'description' => 'Melihat WO miliknya, memulai servis, menambah jasa, mengusulkan suku cadang, melakukan QC, dan menugaskan ulang. Melihat WO miliknya dan yang belum ditugaskan, bukan WO Kepala Mekanik lain.',
+                    'description' => 'Melihat WO miliknya, memulai servis, menambah jasa, mengusulkan suku cadang, dan melakukan QC. Melihat WO miliknya dan yang belum ditugaskan, bukan WO Kepala Mekanik lain.',
                 ],
                 [
                     'name' => 'Klaim Garansi (Workshop & Servis)',

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Models\User;
+use App\Services\Notification\Channels\EmailNotificationChannel;
 use App\Services\Notification\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,18 +73,18 @@ class ContactMessageController extends Controller
         // Format nomor whatsapp (08xx -> 628xx)
         $cleanPhone = preg_replace('/[^0-9]/', '', $contactMessage->phone);
         if (str_starts_with($cleanPhone, '0')) {
-            $waPhone = '62' . substr($cleanPhone, 1);
+            $waPhone = '62'.substr($cleanPhone, 1);
         } elseif (str_starts_with($cleanPhone, '62')) {
             $waPhone = $cleanPhone;
         } else {
-            $waPhone = '62' . $cleanPhone;
+            $waPhone = '62'.$cleanPhone;
         }
 
         // Template sapaan ramah untuk WhatsApp
         $waGreeting = urlencode(
-            "Halo {$contactMessage->name}, terima kasih telah menghubungi AUDrive Luxury Automotive mengenai " .
-            strtoupper($contactMessage->topic) . ". Saya " . (auth()->user()->name ?? 'Sales Representative') .
-            " dari tim Sales AUDrive. Ada yang bisa kami bantu lebih lanjut?"
+            "Halo {$contactMessage->name}, terima kasih telah menghubungi AUDrive Luxury Automotive mengenai ".
+            strtoupper($contactMessage->topic).'. Saya '.(auth()->user()->name ?? 'Sales Representative').
+            ' dari tim Sales AUDrive. Ada yang bisa kami bantu lebih lanjut?'
         );
 
         $waUrl = "https://wa.me/{$waPhone}?text={$waGreeting}";
@@ -100,14 +101,14 @@ class ContactMessageController extends Controller
             'reply' => ['required', 'string', 'max:5000'],
         ], [
             'reply.required' => 'Tuliskan catatan jawaban / respon sales terlebih dahulu.',
-            'reply.max'      => 'Jawaban maksimal 5000 karakter.',
+            'reply.max' => 'Jawaban maksimal 5000 karakter.',
         ]);
 
         $contactMessage->update([
-            'reply'      => $validated['reply'],
+            'reply' => $validated['reply'],
             'replied_by' => auth()->id(),
             'replied_at' => now(),
-            'status'     => 'replied',
+            'status' => 'replied',
         ]);
 
         // Jika customer memiliki akun terdaftar, kirim notifikasi ke akun customer tersebut
@@ -115,14 +116,18 @@ class ContactMessageController extends Controller
             ->orWhere('phone', $contactMessage->phone)
             ->first();
 
-        if ($registeredUser) {
-            $this->notificationService->send($registeredUser, 'contact_reply', [
-                'title'      => 'Tanggapan dari Sales AUDrive',
-                'message'    => "Sales AUDrive ({auth()->user()->name}) telah menanggapi pesan Anda mengenai " . strtoupper($contactMessage->topic),
-                'reply_text' => $validated['reply'],
-                'detail'     => $validated['reply'],
-                'action_url' => route('contact'),
-            ]);
+        $notice = [
+            'title' => 'Tanggapan dari Sales AUDrive',
+            'message' => 'Sales AUDrive ('.auth()->user()->name.') telah menanggapi pesan Anda mengenai '.strtoupper((string) $contactMessage->topic).'.',
+            'detail' => $validated['reply'],
+            'action_url' => route('contact'),
+        ];
+
+        if ($registeredUser?->role === 'customer') {
+            $this->notificationService->send($registeredUser, 'contact_reply', $notice + ['reply_text' => $validated['reply']]);
+        } else {
+            // Pengirim belum punya akun: balasan tetap dikirim ke email yang diisinya
+            app(EmailNotificationChannel::class)->sendTo($contactMessage->email, $contactMessage->name, 'contact_reply', $notice);
         }
 
         return redirect()

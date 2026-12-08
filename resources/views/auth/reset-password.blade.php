@@ -16,7 +16,7 @@
 
 
     {{-- Reset Password Form --}}
-    <form method="POST" action="{{ route('password.store') }}" class="space-y-5">
+    <form method="POST" action="{{ route('password.update') }}" class="space-y-5">
         @csrf
 
 

@@ -36,6 +36,10 @@ class WorkOrderService
         $oldStatus = $workOrder->status;
         $workOrder->update(['status' => $status]);
 
+        if ($status === WorkOrderStatus::InProgress && ! $workOrder->started_at) {
+            $workOrder->update(['started_at' => now()]);
+        }
+
         // Jika status berubah menjadi completed, update timestamp
         if ($status === WorkOrderStatus::Completed) {
             $workOrder->update(['completed_at' => now()]);

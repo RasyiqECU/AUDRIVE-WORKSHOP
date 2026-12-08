@@ -9,8 +9,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\ServiceBooking;
 use App\Models\User;
+use App\Rules\PhoneNumber;
 use App\Services\Notification\NotificationService;
 use App\Services\ServiceBookingService;
+use App\Support\Contact;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -67,11 +69,15 @@ class ServiceBookingController extends Controller
         $isNewCustomer = ! $request->filled('customer_id');
         $isNewVehicle = $isNewCustomer || ! $request->filled('customer_vehicle_id');
 
+        if ($request->filled('phone')) {
+            $request->merge(['phone' => Contact::normalizePhone((string) $request->input('phone'))]);
+        }
+
         $data = $request->validate([
             'customer_id' => ['nullable', 'exists:customers,id'],
             'name' => [Rule::requiredIf($isNewCustomer), 'nullable', 'string', 'max:255'],
             'email' => [Rule::requiredIf($isNewCustomer), 'nullable', 'email', 'max:255', Rule::unique('users', 'email')],
-            'phone' => [Rule::requiredIf($isNewCustomer), 'nullable', 'string', 'max:20', Rule::unique('users', 'phone')],
+            'phone' => [Rule::requiredIf($isNewCustomer), 'nullable', 'string', 'max:20', new PhoneNumber, Rule::unique('users', 'phone')],
             'customer_vehicle_id' => ['nullable', Rule::exists('customer_vehicles', 'id')->where('customer_id', $request->input('customer_id'))],
             'brand' => [Rule::requiredIf($isNewVehicle), 'nullable', 'string', 'max:50'],
             'model' => [Rule::requiredIf($isNewVehicle), 'nullable', 'string', 'max:50'],

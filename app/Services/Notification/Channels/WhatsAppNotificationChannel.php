@@ -6,6 +6,7 @@ namespace App\Services\Notification\Channels;
 
 use App\Models\User;
 use App\Services\Notification\Contracts\NotificationChannelContract;
+use App\Support\Contact;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -48,8 +49,8 @@ class WhatsAppNotificationChannel implements NotificationChannelContract
                 'expiry_date' => '-',
             ], array_filter($data, fn ($value) => $value !== null)));
 
-            // In development, log instead of sending
-            if (app()->environment('local', 'testing')) {
+            // Driver "log" (bawaan): hanya dicatat, tidak ada yang keluar
+            if (config('services.whatsapp.driver', 'log') === 'log') {
                 Log::info('WhatsApp notification (fake)', [
                     'user_id' => $user->id,
                     'phone' => $phone,
@@ -60,11 +61,23 @@ class WhatsAppNotificationChannel implements NotificationChannelContract
                 return true;
             }
 
-            // Send via WhatsApp API (Fonnte, Wablas, or similar)
-            $response = Http::withHeaders([
+            if (blank($this->apiUrl) || blank($this->token)) {
+                Log::warning('WhatsApp tidak dikirim: WHATSAPP_API_URL / WHATSAPP_TOKEN belum diisi', ['type' => $type]);
+
+                return false;
+            }
+
+            if (Contact::isDummyPhone($phone)) {
+                Log::info('WhatsApp dilewati: nomor contoh/demo atau tidak valid', ['user_id' => $user->id, 'type' => $type]);
+
+                return false;
+            }
+
+            // API bergaya Fonnte: header Authorization berisi token
+            $response = Http::timeout(10)->withHeaders([
                 'Authorization' => $this->token,
             ])->post($this->apiUrl, [
-                'target' => $phone,
+                'target' => Contact::internationalPhone($phone),
                 'message' => $message,
             ]);
 
@@ -79,7 +92,7 @@ class WhatsAppNotificationChannel implements NotificationChannelContract
             }
 
             throw new \Exception('WhatsApp API error: '.$response->body());
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('WhatsApp notification failed', [
                 'user_id' => $user->id,
                 'type' => $type,
@@ -128,7 +141,7 @@ class WhatsAppNotificationChannel implements NotificationChannelContract
 
             'warranty_reminder' => "🛡️ *Reminder Garansi*\n\nHalo {$data['customer_name']},\n\nGaransi kendaraan *{$data['vehicle']}* akan expired pada *{$data['expiry_date']}*.\n\nManfaatkan garansi Anda sebelum expired.",
 
-            default => 'Notifikasi dari AUDrive',
+            default => trim(($data['title'] ?? 'Notifikasi AUDrive')."\n".($data['message'] ?? '')),
         };
 
         return $template;

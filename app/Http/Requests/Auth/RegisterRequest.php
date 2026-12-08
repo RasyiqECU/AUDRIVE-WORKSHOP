@@ -1,15 +1,13 @@
 <?php
 
-
 declare(strict_types=1);
-
 
 namespace App\Http\Requests\Auth;
 
-
+use App\Rules\PhoneNumber;
+use App\Support\Contact;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules;
-
 
 class RegisterRequest extends FormRequest
 {
@@ -18,13 +16,19 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('phone')) {
+            $this->merge(['phone' => Contact::normalizePhone((string) $this->input('phone'))]);
+        }
+    }
 
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'phone' => ['required', 'string', 'max:20', 'unique:users'],
+            'phone' => ['required', 'string', 'max:20', new PhoneNumber, 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'address' => ['nullable', 'string', 'max:500'],
             'city' => ['nullable', 'string', 'max:100'],
@@ -32,7 +36,6 @@ class RegisterRequest extends FormRequest
             'birth_date' => ['nullable', 'date', 'before:today'],
         ];
     }
-
 
     public function messages(): array
     {
@@ -48,6 +51,3 @@ class RegisterRequest extends FormRequest
         ];
     }
 }
-
-
-

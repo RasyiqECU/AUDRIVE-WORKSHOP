@@ -87,6 +87,12 @@ class NotificationService implements NotificationServiceContract
     public function send(User $user, string $type, array $data = []): bool
     {
         $channels = $this->getChannelsForType($type);
+
+        // Email / WhatsApp untuk customer; staf cukup notifikasi di aplikasi, kecuali stok menipis
+        if ($user->role !== 'customer' && $type !== 'low_stock_alert') {
+            $channels = array_values(array_intersect($channels, ['database']));
+        }
+
         $results = [];
 
         foreach ($channels as $channelName) {
@@ -230,6 +236,16 @@ class NotificationService implements NotificationServiceContract
             'service_reminder' => ['database', 'email', 'whatsapp'],
             'stnk_reminder' => ['database', 'email', 'whatsapp'],
             'warranty_reminder' => ['database', 'email', 'whatsapp'],
+            'order_created' => ['database', 'email'],
+            'order_fulfilment' => ['database', 'email', 'whatsapp'],
+            'payment_verification' => ['database', 'email', 'whatsapp'],
+            'part_request' => ['database', 'email', 'whatsapp'],
+            'repair_completed' => ['database', 'email', 'whatsapp'],
+            'ticket_reply' => ['database', 'email', 'whatsapp'],
+            'contact_reply' => ['database', 'email', 'whatsapp'],
+            'warranty_claim' => ['database', 'email'],
+            'test_drive_requested' => ['database', 'email'],
+            'consignment' => ['database', 'email'],
         ];
 
         return $channelMap[$type] ?? ['database'];

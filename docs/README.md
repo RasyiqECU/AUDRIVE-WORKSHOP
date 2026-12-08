@@ -41,6 +41,20 @@ npm run dev                # hanya saat mengubah tampilan
 Tanpa `schedule:work`, pesanan yang lewat batas bayar tidak kedaluwarsa dan
 stoknya tetap terkunci.
 
+## Akses dari perangkat lain (jaringan lokal)
+
+1. Sekali saja: jalankan `izinkan-firewall.bat` dan setujui permintaan Administrator.
+2. Jalankan `stop-audrive.bat` bila masih menyala, lalu `start-audrive-lan.bat`.
+3. Di perangkat lain (Wi-Fi yang sama), buka alamat `http://<IP laptop>:8000` yang ditampilkan.
+
+`start-audrive.bat` biasa hanya bisa dibuka dari laptop ini. Mode LAN memakai
+hasil `npm run build`, jadi perubahan tampilan baru terlihat setelah dinyalakan
+ulang. Pakai hanya di jaringan tepercaya: akun demo memakai password `password`
+dan `APP_DEBUG=true` menampilkan detail konfigurasi saat error.
+
+Bila tetap tidak bisa: pastikan kedua perangkat di jaringan yang sama dan router
+tidak memakai isolasi antar perangkat (sering aktif di Wi-Fi tamu).
+
 ## Akun demo
 
 Password semua akun: `password`.

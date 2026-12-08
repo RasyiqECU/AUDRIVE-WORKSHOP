@@ -8,7 +8,6 @@ use App\Enums\WorkOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ServiceBooking;
 use App\Models\SparePart;
-use App\Models\User;
 use App\Models\WorkOrder;
 use App\Models\WorkOrderItem;
 use App\Services\ServiceBookingService;
@@ -56,9 +55,8 @@ class AdminWorkOrderController extends Controller
         ]);
 
         $spareParts = SparePart::where('status', 'active')->orderBy('name')->get();
-        $mechanics = User::where('role', 'mechanic')->orderBy('name')->get();
 
-        return view('admin.work-orders.show', compact('workOrder', 'spareParts', 'mechanics'));
+        return view('admin.work-orders.show', compact('workOrder', 'spareParts'));
     }
 
     public function convertBooking(Request $request, ServiceBooking $serviceBooking): RedirectResponse
@@ -231,25 +229,6 @@ class AdminWorkOrderController extends Controller
         $this->authorize('create', WorkOrder::class);
 
         return redirect()->route('admin.service-bookings.index')->with('info', 'Silakan pilih booking untuk dikonversi menjadi Work Order.');
-    }
-
-    public function assignMechanic(Request $request, WorkOrder $workOrder): RedirectResponse
-    {
-        $this->authorize('assignMechanic', $workOrder);
-
-        $validated = $request->validate([
-            'mechanic_id' => ['required', Rule::exists('users', 'id')->where('role', 'mechanic')],
-        ]);
-
-        $workOrder->update([
-            'assigned_mechanic_id' => $validated['mechanic_id'],
-        ]);
-
-        $redirect = $request->user()->can('view', $workOrder->refresh())
-            ? back()
-            : redirect()->route('admin.work-orders.index');
-
-        return $redirect->with('success', 'Kepala Mekanik berhasil ditugaskan.');
     }
 
     public function destroy(WorkOrder $workOrder): RedirectResponse

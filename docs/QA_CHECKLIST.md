@@ -21,8 +21,8 @@ Status per **28 November 2026**. ✔ = terverifikasi, ☐ = belum ada atau belum
 
 ## Masalah yang diketahui
 
-- ☐ **Email notifikasi tidak terkirim:** kelas di `app/Mail/` belum dibuat.
-  Notifikasi di dalam aplikasi berjalan.
+- ☐ **Email & WhatsApp belum diuji dengan server sungguhan:** isi `MAIL_*` / `WHATSAPP_*`.
+  Selama kosong, keduanya hanya dicatat di log.
 - ☐ **`composer audit`:** 15 advisory pada 7 package (Laravel & Symfony); belum
   diperbarui.
 - ☐ **Nomor WhatsApp berbeda** di halaman mobil, spare part, dan kontak.

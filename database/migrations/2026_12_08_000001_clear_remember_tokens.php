@@ -1,0 +1,15 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    /** Fitur "Ingat Saya" dihapus: cookie lama tidak boleh lagi memasukkan pengguna. */
+    public function up(): void
+    {
+        DB::table('users')->whereNotNull('remember_token')->update(['remember_token' => null]);
+    }
+
+    public function down(): void {}
+};

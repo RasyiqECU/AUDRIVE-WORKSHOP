@@ -261,14 +261,6 @@ $groups = [
         ],
     ],
     [
-        'label' => 'Work Order — penugasan mekanik (Super Admin & Kepala Mekanik)',
-        'roles' => ['super-admin', 'mechanic'],
-        'gets' => [],
-        'mutations' => [
-            ['patch', 'admin.work-orders.assign', fn () => WorkOrder::factory()->create()],
-        ],
-    ],
-    [
         'label' => 'Work Order — hapus (Super Admin)',
         'roles' => ['super-admin'],
         'gets' => [],

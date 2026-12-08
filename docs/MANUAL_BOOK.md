@@ -70,7 +70,7 @@ Lima kali salah membuat login diblokir sementara. Akun yang dinonaktifkan ditola
 
 Di form login pilih tautan lupa password → isi **Email** → **Kirim Link Reset**.
 Pada halaman dari link tersebut isi **Email**, **Password Baru**, **Konfirmasi Password Baru** → **Reset Password**.
-Di komputer lokal email tidak benar-benar terkirim; isinya masuk ke `storage/logs/laravel.log`.
+Selama `MAIL_MAILER=log`, email tidak keluar; isinya (termasuk link reset) masuk ke `storage/logs/laravel.log`.
 
 ### Profil dan password (`/profile`)
 
@@ -816,7 +816,7 @@ Klik **Kirim Usulan**. Part belum masuk tagihan sampai Inventory mengecek dan cu
 4. **Ajukan Quality Control**.
 5. Periksa hasil: **Lolos QC & Selesaikan** (tagihan terbit) atau **Gagal QC, Kembalikan**.
 
-Menugaskan ulang: pilih Kepala Mekanik → tombol tugaskan. Item yang salah bisa dihapus dengan **Hapus**. Anda hanya melihat work order milik sendiri dan yang belum ditugaskan.
+Mekanik ditentukan saat Work Order dibuat dan tidak bisa diganti. Jam **Mulai** dan **Selesai** tampil di bawah judul. Item yang salah bisa dihapus dengan **Hapus**. Anda hanya melihat work order milik sendiri dan yang belum ditugaskan.
 
 ### 8.5 Klaim Garansi — diagnosa
 
@@ -1114,6 +1114,6 @@ Hal berikut adalah kondisi aplikasi saat manual ini ditulis:
 4. **Permintaan estimasi harga part** (`/quote-request`) menampilkan pesan berhasil tetapi tidak menyimpan apa pun.
 5. **Pesan mobil** dilakukan pada harga tayang; tidak ada kolom tawar harga di website.
 6. Di halaman mobil tertulis unit langsung "Dipesan" setelah pesanan dikirim, padahal unit baru dikunci setelah Sales menyetujui.
-7. **Email notifikasi** tidak terkirim; notifikasi di dalam aplikasi berjalan.
+7. **Email dan WhatsApp** baru benar-benar terkirim setelah `MAIL_*` / `WHATSAPP_*` diisi di `.env` (lihat `.env.example`). Akun dan nomor demo tidak pernah dikirimi.
 8. Balasan di **Pesan Customer** hanya tersimpan di sistem.
 9. Spare part tidak mendukung DP atau cicilan.

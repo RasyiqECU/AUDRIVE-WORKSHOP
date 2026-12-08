@@ -134,10 +134,6 @@ Route::post('work-orders/{workOrder}/deliver', [AdminWorkOrderController::class,
 Route::post('work-orders/{workOrder}/complete', [AdminWorkOrderController::class, 'complete'])
     ->name('work-orders.complete')
     ->middleware('role:super-admin|mechanic');
-// Assign Mekanik: Super Admin & Manager ONLY
-Route::patch('work-orders/{workOrder}/assign', [AdminWorkOrderController::class, 'assignMechanic'])
-    ->name('work-orders.assign')
-    ->middleware('role:super-admin|mechanic');
 // Hapus WO: Super Admin ONLY
 Route::delete('work-orders/{workOrder}', [AdminWorkOrderController::class, 'destroy'])
     ->name('work-orders.destroy')
